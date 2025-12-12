@@ -1,6 +1,5 @@
-import 'terminals'
 import 'helpers'
-
+import 'terminals'
 
 type Requirement=(FunctionalRequirement | NonFunctionalRequirement);
 
@@ -8,15 +7,18 @@ Requirements:
     'requirements' id=ID '{'
         (Name
         |Description
-        |requirements+=(FunctionalRequirement|NonFunctionalRequirement|BussinesRule))*
-    '}'
+        |fr+=FunctionalRequirement
+        |nfr+=NonFunctionalRequirement
+        |br+=BussinesRule)*
+    '}' 
 ;  
 
 FunctionalRequirement:
     'functional_requirement' id=ID '{'
         (Description
+        |Name
         |Priority 
-        |'depend'':' depend= [Requirement:QualifiedName](',' depends+=[Requirement:QualifiedName])?  
+        |'depend'':' depend= [Requirement:QualifiedName]*(',' depends+=[Requirement:QualifiedName])?  
         )*
     '}'
 ;
@@ -24,6 +26,7 @@ FunctionalRequirement:
 NonFunctionalRequirement:
     'non_functional_requirement' id=ID '{'
         ( Description
+        |Name
         |Priority  
         |'depend'':' depend= [Requirement:QualifiedName]*(',' depends+=[Requirement:QualifiedName])?
         )*
@@ -33,6 +36,7 @@ NonFunctionalRequirement:
 BussinesRule:
     'bussines_rule' id=ID '{'
         ( Description
+        |Name
         | Priority 
         | 'depend'':' depend= [Requirement:QualifiedName]*(',' depends+=[Requirement:QualifiedName])?
         )*

@@ -1,4 +1,4 @@
-import type { Model } from '../language/generated/ast.js';
+import { type Model } from '../language/generated/ast.js';
 import chalk from 'chalk';
 import { Command } from 'commander';
 import { AndesLanguageMetaData } from '../language/generated/module.js';
@@ -16,17 +16,17 @@ export const generateAction = async (fileName: string, opts: GenerateOptions): P
 
 export type GenerateOptions = {
     destination?: string;
-    only_Documentation?:boolean,
-    only_spark?:boolean,
-    only_testing?: boolean,
-    only_made?:boolean,
-    all?:boolean
+    only_Documentation?:boolean;
+    only_spark?:boolean;
+    only_made?:boolean;
+    all?:boolean;
+    vscode?:boolean;
 }
 
 export default function(): void {
     const program = new Command();
 
-    program.version(require('../../package.json').version);
+    // program.version(require('../../package.json').version);
 
     const fileExtensions = AndesLanguageMetaData.fileExtensions.join(', ');
     program
@@ -36,6 +36,6 @@ export default function(): void {
         .description('generates JavaScript code that prints "Hello, {name}!" for each greeting in a source file')
         .action(generateAction);
 
-    program.parse(process.argv);0
+    program.parse(process.argv);
 }
 

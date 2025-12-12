@@ -8,8 +8,14 @@ import 'entities'
 entry Model:    
     
     (   project = Project
-        |components+=(Requirements|UseCase|Actor|AbstractElement|ModuleImport)
-    )*;
+        |UseCase+=UseCase
+        |Actor+=Actor
+        |AbstractElement+=AbstractElement
+        |ModuleImport+=ModuleImport
+        |projectModule += ProjectModule
+        |Requirements=Requirements
+    )*
+;
 
 Project:
         'overview' id=ID '{'
@@ -22,15 +28,28 @@ Project:
         '}'
 ;
 
+ProjectModule:
+    'projectModule' name=QualifiedName '{'
+        (    project = Project 
+            | Requirements=Requirements
+            | UseCase += UseCase
+            | Actor += Actor
+            | Module += Module
+            | EnumX += EnumX
+        )*
+    '}'
+;
+
 AbstractElement:
     Module | EnumX  
 ;
 
 Module:
-    'module' name=QualifiedName '{'
-        | Description
-        (
-        elements+=(AbstractElement | LocalEntity)
+    'sparkModule' name=QualifiedName '{'
+        ( Description 
+        | localEntities+=(LocalEntity)
+        | enumXs+=(EnumX)
+        | modules+= (AbstractElement)
         )*
     '}'
 ; 

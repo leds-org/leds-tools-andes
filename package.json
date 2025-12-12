@@ -1,5 +1,5 @@
 {
-    "name": "andes",
+    "name": "andes-leds-tools",
     "publisher": "ledsifes",
     "icon": "images/icon.png",
     "author": {
@@ -7,11 +7,16 @@
         "email": "ledsifes@gmail.com"
     },
     "description": "A vscode plugin that enable describing the software requirements, use cases, business rules and other constructions that allow to describe the problem domain of a software project. Besides Andes allows describing the software architects and this relations that will be developed to materialize the software requirements.",
-    "version": "0.4.3",
+    "version": "0.4.8",
     "license": "Apache-2.0",
     "repository": {
         "type": "git",
         "url": "https://github.com/leds-org/leds-tools-andes.git"
+    },
+    "config": {
+        "commitizen": {
+            "path": "./node_modules/cz-conventional-changelog"
+        }
     },
     "type": "module",
     "scripts": {
@@ -29,20 +34,27 @@
         "dev": "vite",
         "dev:debug": "vite --debug --force",
         "serve": "npm run dev",
-        "test": "vitest run"
+        "test": "vitest run",
+        "coverage": "vitest run --coverage",
+        "test:watch": "vitest watch",
+        "test:cli": "npm run build && node dist/main.js generate teste.andes -d generated"
     },
     "dependencies": {
         "@codingame/monaco-vscode-editor-service-override": "1.83.16",
         "@codingame/monaco-vscode-keybindings-service-override": "1.83.16",
+        "andes-lib": "^0.1.49",
         "axios": "^1.7.2",
+        "c8": "^10.1.3",
         "chalk": "~5.3.0",
         "commander": "~11.0.0",
         "dotenv": "^16.4.5",
         "langium": "~3.0.0",
+        "made-cli": "^1.0.3",
         "monaco-editor": "npm:@codingame/monaco-editor-treemended@1.83.16",
         "monaco-editor-workers": "~0.44.0",
         "monaco-editor-wrapper": "^3.6.0",
-        "monaco-languageclient": "~7.2.0"
+        "monaco-languageclient": "~7.2.0",
+        "spark-leds-beta": "^0.2.6"
     },
     "devDependencies": {
         "@eslint/js": "^9.12.0",
@@ -55,7 +67,10 @@
         "@types/vscode": "~1.67.0",
         "@typescript-eslint/eslint-plugin": "~6.4.1",
         "@typescript-eslint/parser": "~6.4.1",
+        "@vitest/coverage-v8": "^3.2.1",
+        "commitizen": "^4.3.1",
         "concurrently": "~8.2.1",
+        "cz-conventional-changelog": "^3.3.0",
         "esbuild": "~0.19.2",
         "eslint": "~8.47.0",
         "globals": "^15.11.0",
@@ -64,7 +79,7 @@
         "typescript": "~5.1.6",
         "typescript-eslint": "^8.9.0",
         "vite": "^4.5.5",
-        "vitest": "~1.0.0",
+        "vitest": "3.2.1",
         "vscode": "npm:@codingame/monaco-vscode-api@1.83.16",
         "vscode-languageclient": "~9.0.1",
         "vscode-languageserver": "~9.0.1"
@@ -99,79 +114,64 @@
             }
         ],
         "commands": [
+            
             {
-                "command": "andes.generateDocumentation",
-                "title": "Generate Project Documentation"
-            },
-            {
-                "command": "andes.generateTestDocumentation",
-                "title": "Generate Test Documentation with OpenAI"
-            },
-            {
-                "command": "andes.generateManagementDocumentation",
-                "title": "Generate Management Documentation to MADE"
-            },
-            {
-                "command": "andes.generateAllDocumentation",
+                "command": "andes.generateAll",
                 "title": "Generate All"
             },
             {
-                "command": "andes.generateSparkDocument",
-                "title": "Generate Spark Document"
+                "command": "andes.generateSpark",
+                "title": "Generate .spark File"
+            },
+            {
+                "command": "andes.generateMade",
+                "title": "Generate .made File"
+            },
+            {
+                "command": "andes.generateDocs",
+                "title": "Generate Project Documentation"
             }
-
         ],
         "menus": {
             "commandPalette": [
                 {
-                    "command": "andes.generateDocumentation",
+                    "command": "andes.generateAll",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateTestDocumentation",
+                    "command": "andes.generateSpark",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateManagementDocumentation",
+                    "command": "andes.generateMade",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateAllDocumentation",
-                    "when": "editorLangId == andes"
-                },
-                {
-                    "command": "andes.generateSparkDocument",
+                    "command": "andes.generateDocs",
                     "when": "editorLangId == andes"
                 }
-
             ],
             "editor/context": [
                 {
-                    "command": "andes.generateDocumentation",
+                    "command": "andes.generateAll",
                     "group": "z_commands",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateTestDocumentation",
+                    "command": "andes.generateSpark",
                     "group": "z_commands",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateManagementDocumentation",
+                    "command": "andes.generateMade",
                     "group": "z_commands",
                     "when": "editorLangId == andes"
                 },
                 {
-                    "command": "andes.generateAllDocumentation",
-                    "group": "z_commands",
-                    "when": "editorLangId == andes"
-                },
-                {
-                    "command": "andes.generateSparkDocument",
+                    "command": "andes.generateDocs",
                     "group": "z_commands",
                     "when": "editorLangId == andes"
                 }
-
             ]
         }
     },
@@ -180,8 +180,12 @@
     ],
     "main": "./out/extension/main.cjs",
     "bin": {
-        "andes-cli": "./bin/cli.js"
+        "andes-cli": "./out/cli/main.js"
     },
+    "files": [
+        "bin",
+        "out"
+    ],
     "overrides": {
         "monaco-editor": "$monaco-editor",
         "vscode": "$vscode"
